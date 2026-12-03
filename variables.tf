@@ -30,6 +30,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_share_files : (
+        v.path == null || ((!can(regex("^\\.+$", v.path))) && (can(regex("^[^\"/\\:|<>*?]+(/[^\"\\:|<>*?]+)*$", v.path))))
+      )
+    ])
+    error_message = "all of: must not only contain dots; must not contain following characters: \"\\:|<>*?"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_share_files : (
         v.content_encoding == null || (length(v.content_encoding) > 0)
       )
     ])
@@ -67,6 +75,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
